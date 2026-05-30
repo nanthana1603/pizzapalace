@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Palace - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+    <div class="login-container">
+        <div class="login-logo">🍕 Pizza Palace</div>
+        <p class="login-subtitle">Freshly baked happiness awaits you!</p>
+        
+        <form id="otpLoginForm">
+            <div class="input-group">
+                <input type="text" id="contactInput" placeholder="Email or Mobile Number" required>
+            </div>
+            
+            <button type="button" id="sendOtpBtn" class="btn btn-secondary">Send OTP</button>
+            
+            <div class="input-group">
+                <input type="text" id="otpInput" placeholder="Enter Dynamic OTP" maxlength="6" disabled>
+            </div>
+            
+            <button type="submit" id="verifyBtn" class="btn btn-primary" disabled>Verify & Login</button>
+        </form>
+    </div>
+
+    <script>
+        let sessionGeneratedOTP = null;
+
+        // Dynamic 6-Digit Random OTP Generator
+        document.getElementById("sendOtpBtn").addEventListener("click", function() {
+            const contact = document.getElementById("contactInput").value.trim();
+            if (!contact) {
+                alert("Please enter your Email or Mobile Number.");
+                return;
+            }
+
+            // Generate random 6 digit verification string
+            sessionGeneratedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            alert(`🔒 SECURITY NOTICE\nYour random validation OTP code is: ${sessionGeneratedOTP}`);
+            
+            // Store user session token locally for the profile avatar reference engine
+            localStorage.setItem("userSessionToken", contact);
+            
+            document.getElementById("otpInput").disabled = false;
+            document.getElementById("verifyBtn").disabled = false;
+            document.getElementById("otpInput").focus();
+        });
+
+        // Form Submission verification logic
+        document.getElementById("otpLoginForm").addEventListener("submit", function(event) {
+            event.preventDefault(); 
+            const userOTP = document.getElementById("otpInput").value.trim();
+
+            if (userOTP === sessionGeneratedOTP) {
+                alert("OTP Verified! Redirecting to dashboard...");
+                window.location.href = "home.html";
+            } else {
+                alert("Incorrect code entry. Please try again.");
+            }
+        });
+    </script>
+</body>
+</html>

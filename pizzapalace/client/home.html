@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Palace - Home Menu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-logo" onclick="showSection('menu')">🍕 Pizza Palace</div>
+        
+        <div class="nav-search-box" id="navSearchWrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="menuSearchInput" placeholder="Search 50+ pizzas..." oninput="handleMenuSearch()">
+        </div>
+
+        <ul class="nav-links">
+            <li onclick="showSection('menu')">Menu</li>
+            <li onclick="showSection('cart')">Cart (<span id="cart-count">0</span>)</li>
+            <li onclick="showSection('buynow')">Buy Now</li>
+            <li onclick="showSection('profile')">Profile</li>
+            <li onclick="showSection('myorders')">My Orders</li>
+        </ul>
+    </nav>
+
+    <main class="content-container">
+        
+        <section id="menu" class="page-section active">
+            <h2>Our Global Pizza Menu (50+ Items)</h2>
+            <div id="pizza-menu-grid" class="pizza-grid">
+                </div>
+        </section>
+
+        <section id="cart" class="page-section">
+            <h2>Your Shopping Cart</h2>
+            <div id="cart-items-container">
+                <p>Your cart is empty.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showSection('buynow')" style="margin-top: 15px; max-width: 300px;">Proceed to Full Checkout</button>
+        </section>
+
+        <section id="buynow" class="page-section">
+            <h2>Instant Checkout</h2>
+            <div class="checkout-box">
+                <p>Review your billing address & complete your transaction instantly.</p>
+                <button class="btn btn-primary" onclick="placeOrder()" style="max-width: 300px;">Place Order Instantly</button>
+            </div>
+        </section>
+
+        <section id="profile" class="page-section">
+            <h2>Your Profile</h2>
+            <div class="profile-card">
+                <div id="userAvatarContainer" class="profile-avatar"></div>
+                <h3 id="profileIdentifier" style="margin: 15px 0 5px 0;">User Account</h3>
+                <p style="color: #747d8c; margin-bottom: 20px;">Loyalty Level: Pizza Enthusiast</p>
+                <button class="btn btn-secondary" onclick="window.location.href='indexlogin.html'" style="max-width: 200px; margin: 0 auto;">Logout</button>
+            </div>
+        </section>
+
+        <section id="myorders" class="page-section">
+            <h2>Live Order Tracking & History</h2>
+            <div id="tracking-history-root">
+                <p class="empty-state">No tracking histories found. Add a dynamic pizza item from the menu to build a live tracker sequence!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // High-Resolution Unsplash Image Networks corresponding to global category slots
+        const basePizzaCategories = [
+            { 
+                type: "Veg", 
+                images: [
+                    "https://images.unsplash.com/photo-1571066811602-71683a3f680d?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1548369937-47519962c11a?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=500&q=80"
+                ] 
+            },
+            { 
+                type: "Non-Veg", 
+                images: [
+                    "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=500&q=80"
+                ] 
+            },
+            { 
+                type: "Gourmet", 
+                images: [
+                    "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1555072956-7758afb20e8f?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80"
+                ] 
+            },
+            { 
+                type: "Sides & Desserts", 
+                images: [
+                    "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1544982503-9f984c14501a?auto=format&fit=crop&w=500&q=80",
+                    "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=500&q=80"
+                ] 
+            }
+        ];
+
+        const generatedMenu = [];
+        let itemIndex = 1;
+
+        // Loop array programmatic compilation engine executing exactly 52 items
+        basePizzaCategories.forEach(cat => {
+            for(let step = 1; step <= 13; step++) {
+                const imageUrl = cat.images[step % cat.images.length];
+                generatedMenu.push({
+                    id: itemIndex,
+                    name: `${cat.type} Masterpiece Vol. ${step}`,
+                    description: `Premium recipe blend showcasing premium hand-tossed dough with native category item elements.`,
+                    image: imageUrl,
+                    price: Math.floor(190 + (Math.random() * 400))
+                });
+                itemIndex++;
+            }
+        });
+
+        let cart = [];
+        let activeOrders = [];
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderPizzaCards(generatedMenu); 
+            renderDynamicProfileAvatar();
+        });
+
+        // Loop dataset and output cleanly into responsive HTML architecture cards
+        function renderPizzaCards(itemsList) {
+            const grid = document.getElementById("pizza-menu-grid");
+            
+            if(itemsList.length === 0) {
+                grid.innerHTML = `<p class="empty-state" style="grid-column: 1/-1;">No pizzas match your search criteria.</p>`;
+                return;
+            }
+
+            grid.innerHTML = itemsList.map(pizza => `
+                <div class="pizza-card">
+                    <div class="pizza-image-container">
+                        <img src="${pizza.image}" 
+                             alt="${pizza.name}" 
+                             class="pizza-thumbnail-img"
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80';">
+                    </div>
+                    <h3>${pizza.name}</h3>
+                    <p>${pizza.description}</p>
+                    <div style="font-weight:700; margin-bottom:15px; color:#ff4757;">₹${pizza.price}</div>
+                    
+                    <div class="card-action-row">
+                        <button class="btn btn-secondary card-action-btn" onclick="addToCart('${pizza.name}')">Add to Cart</button>
+                        <button class="btn btn-primary card-action-btn" onclick="buySingleItemInstant('${pizza.name}')">Buy Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Live Search Handler Logic Execution
+        function handleMenuSearch() {
+            const query = document.getElementById("menuSearchInput").value.toLowerCase().trim();
+            const filteredPizzas = generatedMenu.filter(pizza => 
+                pizza.name.toLowerCase().includes(query) || 
+                pizza.description.toLowerCase().includes(query)
+            );
+            renderPizzaCards(filteredPizzas);
+        }
+
+        // Initial parser generation for avatar profile containers
+        function renderDynamicProfileAvatar() {
+            const contactToken = localStorage.getItem("userSessionToken") || "Guest";
+            document.getElementById("profileIdentifier").innerText = contactToken;
+
+            const avatarDiv = document.getElementById("userAvatarContainer");
+            const rawFirstChar = contactToken.charAt(0).toUpperCase();
+
+            if(!isNaN(rawFirstChar)) {
+                // Number entry fallback -> Render general profile graphic avatar
+                avatarDiv.innerHTML = `<img src="https://xsgames.co/randomusers/avatar.php?g=pixel" alt="Avatar Profile" style="width:100%; height:100%; border-radius:50%;">`;
+            } else {
+                // Email text alpha fallback -> Display dynamic centered capitalized letter block
+                avatarDiv.innerHTML = `<span>${rawFirstChar}</span>`;
+                avatarDiv.style.background = "#ff4757";
+                avatarDiv.style.color = "#ffffff";
+                avatarDiv.style.display = "flex";
+                avatarDiv.style.alignItems = "center";
+                avatarDiv.style.justifyContent = "center";
+                avatarDiv.style.fontSize = "2.5rem";
+                avatarDiv.style.fontWeight = "800";
+            }
+        }
+
+        // Display switcher router state controller
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Toggle Search bar visibility based on structural section focus
+            const searchWrapper = document.getElementById("navSearchWrapper");
+            if(sectionId === 'menu') {
+                searchWrapper.style.display = "flex";
+            } else {
+                searchWrapper.style.display = "none";
+            }
+
+            if(sectionId === 'cart') renderCart();
+            if(sectionId === 'myorders') renderTrackingHistory();
+        }
+
+        function addToCart(pizzaName) {
+            cart.push(pizzaName);
+            document.getElementById("cart-count").innerText = cart.length;
+            alert(`${pizzaName} added to cart!`);
+        }
+
+        // Render inside Cart segment with custom standalone checkout triggers
+        function renderCart() {
+            const container = document.getElementById("cart-items-container");
+            if (cart.length === 0) {
+                container.innerHTML = "<p>Your shopping cart is currently empty.</p>";
+                return;
+            }
+            
+            container.innerHTML = `
+                <ul class="cart-items-list">
+                    ${cart.map((item, index) => `
+                        <li class="cart-item-row">
+                            <span>🍕 ${item}</span>
+                            <button class="cart-row-buy-btn" onclick="buySingleItemInstant('${item}', ${index})">Buy This Item</button>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        // Core dataset timeline tracker time generator module
+        function generateOrderObject(itemsArray) {
+            const now = new Date();
+            const formatTime = (minsAdd) => {
+                const t = new Date(now.getTime() + minsAdd * 60000);
+                return t.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            };
+
+            return {
+                id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+                items: [...itemsArray],
+                date: now.toLocaleDateString(),
+                timeline: [
+                    { status: "Order Placed", time: formatTime(0), done: true, current: false },
+                    { status: "Baking in Oven", time: formatTime(10), done: true, current: true },
+                    { status: "Out for Delivery", time: formatTime(25), done: false, current: false },
+                    { status: "Delivered Successfully", time: formatTime(40), done: false, current: false }
+                ]
+            };
+        }
+
+        // Standalone checkout mechanism bypassing bulk cart arrays
+        function buySingleItemInstant(pizzaName, cartIndexToRemove = null) {
+            const confirmPurchase = confirm(`Do you want to instantly checkout 1x ${pizzaName}?`);
+            if (!confirmPurchase) return;
+
+            const singleOrder = generateOrderObject([pizzaName]);
+            activeOrders.unshift(singleOrder);
+
+            // Clean reference item stack index out of central cart if purchased from the Cart link row
+            if (cartIndexToRemove !== null) {
+                cart.splice(cartIndexToRemove, 1);
+                document.getElementById("cart-count").innerText = cart.length;
+            }
+
+            alert(`Instant transaction approved! Routing tracking window.`);
+            showSection('myorders');
+        }
+
+        // Standard bulk group checkout transaction pipeline
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert("Your cart is empty! Add items from the menu first.");
+                showSection('menu');
+                return;
+            }
+
+            const collectiveOrder = generateOrderObject(cart);
+            activeOrders.unshift(collectiveOrder);
+            
+            cart = []; 
+            document.getElementById("cart-count").innerText = 0;
+
+            alert("Bulk purchase completed successfully! Opening live trackers.");
+            showSection('myorders');
+        }
+
+        // Render live order nodes grid onto tracking view port context
+        function renderTrackingHistory() {
+            const container = document.getElementById("tracking-history-root");
+            if (activeOrders.length === 0) {
+                container.innerHTML = `<p class="empty-state">No tracking histories found. Add a dynamic pizza item from the menu to build a live tracker sequence!</p>`;
+                return;
+            }
+
+            container.innerHTML = activeOrders.map(order => `
+                <div class="tracking-card">
+                    <div class="tracking-header">
+                        <h4>Order ID: ${order.id}</h4>
+                        <span class="order-date">${order.date}</span>
+                    </div>
+                    <p class="tracking-items-summary"><strong>Items:</strong> ${order.items.join(', ')}</p>
+                    
+                    <div class="timeline-container">
+                        ${order.timeline.map(step => `
+                            <div class="timeline-step ${step.done ? 'completed' : ''} ${step.current ? 'current-active' : ''}">
+                                <div class="timeline-icon-node"></div>
+                                <div class="timeline-meta">
+                                    <span class="status-title">${step.status}</span>
+                                    <span class="status-time">${step.time}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
